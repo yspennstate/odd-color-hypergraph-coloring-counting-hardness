@@ -1,0 +1,432 @@
+\documentclass[11pt]{amsart}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,graphicx,microtype,placeins}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xurl}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\HH}{\mathcal{H}}
+\newcommand{\eps}{\varepsilon}
+
+\title[Odd-color hypergraph-coloring counting hardness]{A logarithmic degree loss removes color parity in hypergraph-coloring counting hardness}
+\author{Yitzchak Shmalo}
+\address{Einstein Institute of Mathematics, The Hebrew University of Jerusalem, Jerusalem, Israel}
+\email{yspennstate@gmail.com}
+\subjclass[2020]{68Q17, 05C15, 05C65, 82B20}
+\keywords{hypergraph coloring, counting complexity, approximate counting, antiferromagnetic spin systems, phase transition, odd number of colors}
+
+\begin{document}
+
+\begin{abstract}
+Let $q \ge 3$ and $K \ge 4$ be integers, and set $k = \lfloor K / 2 \rfloor$, $L = q^k$ if $K$ is even and $L = q^{k + 1}$ if $K$ is odd, and $D = 1 + \lceil 512 L \log(64 L) \rceil$. We prove that approximating the number of proper $q$-colorings of $K$-uniform hypergraphs of maximum degree at most $D$ within an exponential factor $2^{c |V(H)|}$ is NP-hard, excluding an FPRAS unless $\mathrm{NP} = \mathrm{RP}$. For fixed $q$, the degree threshold satisfies $D = q^{(1/2 + o(1)) K}$ with no parity restriction on $q$ or $K$, addressing the exponent-loss question in the 2023 Shonan report without reaching the constant-factor $O(q^{K / 2})$ frontier. The proof reduces to an antiferromagnetic block spin system and verifies all transfer hypotheses via $2 \times 2$ Hessian polarization, weighted $\ell_\infty$ contraction on partition boxes, and an explicit integer-partition energy gap.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and main results}\label{sec:intro}
+
+For a finite $K$-uniform hypergraph $H = (V(H), E(H))$ (in which every hyperedge consists of $K$ distinct vertices and no hyperedge is repeated), let $Z_q(H)$ denote the number of assignments of $q$ labeled colors to $V(H)$ such that no hyperedge is monochromatic. The degree of a vertex is the number of incident hyperedges, and all logarithms are natural.
+
+Galanis, Guo, and Wang~\cite[Theorem~1.1]{GGW2023} proved that approximating $Z_q(H)$ within $2^{c |V(H)|}$ (for some $c = c(q, K) > 0$) is nondeterministic polynomial-time hard (NP-hard) on $K$-uniform hypergraphs of maximum degree $\Delta \ge 5 q^{K / 2}$, under the restriction that both $q \ge 4$ and $K \ge 4$ are even. Their general-parity result~\cite[Theorem~2.4]{GGW2023}, valid for all $q \ge 2$ and $K \ge 4$ (and even on linear hypergraphs), excludes a fully polynomial-time randomized approximation scheme (FPRAS) unless nondeterministic and randomized polynomial time coincide ($\mathrm{NP} = \mathrm{RP}$) only at the substantially higher degree threshold $\Delta \ge C_1 K q^{K - 1} \log q$ for an unspecified absolute constant $C_1 > 5$. Removing the color-parity restriction down to the square-root exponent $q^{(1/2 + o(1)) K}$ was highlighted as an open problem in the 2023 NII Shonan report~\cite[p.~13]{Shonan2023}, where allowing an exponent $1/2 + o(1)$ was noted as a natural intermediate target.
+
+Here we prove that allowing a logarithmic degree factor above $L = q^{\lceil K / 2 \rceil}$ eliminates parity restrictions on both the number of colors $q \ge 3$ and the uniformity $K \ge 4$.
+
+\begin{theorem}[Hypergraph-coloring counting hardness without color parity]\label{thm:main}
+Let $q \ge 3$ and $K \ge 4$ be integers, and put
+\begin{equation}\label{eq:D-def}
+k = \lfloor K / 2 \rfloor, \qquad
+L = \begin{cases} q^k, & K = 2k, \\ q^{k + 1}, & K = 2k + 1, \end{cases}
+\qquad
+D = 1 + \lceil 512 L \log(64 L) \rceil.
+\end{equation}
+There exists a constant $c = c(q, K) > 0$ such that approximating $Z_q(H)$ within a factor $2^{c |V(H)|}$ on $K$-uniform hypergraphs of maximum degree at most $D$ is NP-hard, in the hardness-transfer formulation of~\cite[Proposition~3.3]{GGW2023}. In particular, there is no FPRAS unless $\mathrm{NP} = \mathrm{RP}$. The same conclusions hold for every larger permitted degree bound, and for each fixed $q$, $D = q^{(1/2 + o(1)) K}$ as $K \to \infty$.
+\end{theorem}
+
+Figure~\ref{fig:degree} displays the explicit threshold $D(q, K)$ together with its normalized exponent $\log_q D / K$ and its growing ratio to $q^{K / 2}$. The theorem applies to unrestricted simple $K$-uniform hypergraphs, not to linear hypergraphs, and does not sharpen the constant-factor bound $5 q^{K / 2}$ of~\cite{GGW2023} for even $q, K$ or resolve the constant-factor frontier $O(q^{K / 2})$ for odd $q$ or the small arities $K \in \{2, 3\}$.
+
+Intuitively, why does color parity enter the constant-factor proof of~\cite{GGW2023}, and how does a logarithmic degree factor bypass it? When $q$ is even, the $q$ pure colors split into two equal halves of size $q / 2$, giving a completely symmetric two-phase structure on which exact global analysis of the Bethe/norm functional succeeds near $5 q^{K / 2}$. When $q = 2m + 1$ is odd, every balanced bipartition has unequal class sizes $(m, m + 1)$, breaking left--right symmetry and complicating direct optimization over the full $2q$-dimensional cavity space. At degree $D = 1 + \lceil 512 L \log(64 L) \rceil$, however, a clean three-step analytic mechanism takes over:
+\begin{enumerate}
+\item At any local maximum of the norm functional $\Phi$, the $2 \times 2$ principal minor of the log-coordinate Hessian forces every pure color to polarize sharply: one side's message is at least $h = 1 / (16 M)$ while the opposite side's message is at most $\delta = \eps / w$ with $\eps = e^{-d \eta / (16 M)}$ (Lemma~\ref{lem:polarize}).
+\item Consequently, every local maximum belongs to one of the $2^q$ partition boxes $\mathcal{B}_S$ ($S \subseteq [q]$). Under an asymmetric weighted $\ell_\infty$ norm assigning weight $1$ to high coordinates and $\sqrt{\eps}$ to low coordinates, the full $2q$-dimensional cavity recursion is a strict contraction with Lipschitz constant $\gamma < 1 / 2$, giving a unique attractive fixed point in each box without assuming color symmetry (Lemma~\ref{lem:contraction}).
+\item Inside $\mathcal{B}_S$ with $a = |S|$, the norm objective equals $\log[(w + a)(w + q - a)]$ up to an explicit uniform error $E < 1 / (2 M^2)$, whereas every unbalanced integer split loses at least $1 / M^2$ against the balanced maximum (Lemma~\ref{lem:comparison}). Thus all dominant phases lie in the single symmetry orbit of balanced splits $a \in \{\lfloor q / 2 \rfloor, \lceil q / 2 \rceil\}$ (Theorem~\ref{thm:phases}), fulfilling every hypothesis of the published antiferromagnetic hardness-transfer theorem~\cite{GSV2015,GGW2023}.
+\end{enumerate}
+
+The hardness-transfer theorem (Proposition~\ref{prop:external}) is imported directly from~\cite{GSV2015} and~\cite[Proposition~3.3]{GGW2023} and is not reproved here. Our contribution consists of the complete analytic phase classification (Theorem~\ref{thm:phases}) for general $q \ge 3$, $w \ge 2q$, and $0 < \eta \le 1$, together with the exact odd-arity private-vertex reduction (Section~\ref{sec:reduction}) that maps odd $K = 2k + 1$ cleanly into the same interaction family with $\eta = 1 / q$. Table~\ref{tab:notation} collects the main parameters used throughout.
+
+\begin{table}[htbp]
+\centering
+\caption{Summary of notation used throughout the paper.}
+\label{tab:notation}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}p{.22\textwidth}p{.72\textwidth}@{}}
+\toprule
+Symbol & Meaning \\
+\midrule
+$q, K, k$ & Number of colors ($q \ge 3$), uniformity ($K \ge 4$), and $k = \lfloor K / 2 \rfloor$ \\
+$M, w, \eta$ & $M = w + q$ ($M = q^k$, $w = q^k - q$ in applications); $\eta = 1$ (even $K$) or $1/q$ (odd $K$) \\
+$L, d, D, p$ & $L = M / \eta$, $d = \lceil 512 L \log(64 L) \rceil$, $D = d + 1$, $p = D / d$ \\
+$t, B$ & $t = w^{1 / D}$ and $(q + 1) \times (q + 1)$ symmetric interaction matrix~\eqref{eq:B} \\
+$x, y, W_y, F(y)$ & Normalized pure-color cavity messages, denominator $W_y$, and response map~\eqref{eq:F} \\
+$h, \eps, \delta$ & Polarization thresholds $h = 1 / (16 M)$, $\eps = e^{-d \eta / (16 M)}$, $\delta = \eps / w$ \\
+$S, a, \mathcal{B}_S$ & High-color subset $S \subseteq [q]$, size $a = |S|$, and closed partition box $\mathcal{B}_S$ \\
+$\alpha, \beta, P$ & Left and right vertex marginals and stationary edge distribution~\eqref{eq:marginals} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{The norm formulation and published transfer facts}\label{sec:norm}
+
+We work at the slightly greater generality of an integer $q \ge 3$ and real parameters $w \ge 2q$ and $0 < \eta \le 1$. Set $M = w + q$, $L = M / \eta$, $d = \lceil 512 L \log(64 L) \rceil$, $D = d + 1$, $p = D / d$, and $t = w^{1 / D}$. Index the $q + 1$ spins by $\{0, 1, \dots, q\}$, where $0$ represents the mixed block state and $1, \dots, q$ are the pure colors, and define the symmetric interaction matrix $B$ by
+\begin{equation}\label{eq:B}
+B_{00} = t^2, \qquad B_{0i} = B_{i0} = t, \qquad B_{ij} = 1 - \eta \one_{i = j} \qquad (i, j \in \{1, \dots, q\}).
+\end{equation}
+For nonzero nonnegative vectors $r, c \in \R_{\ge 0}^{q + 1}$, define the homogeneous norm functional
+\begin{equation}\label{eq:Phi}
+\Phi(r, c) = D \log \frac{r^{\mathsf{T}} B c}{\|r\|_p \|c\|_p},
+\end{equation}
+with $\Phi(r, c) = -\infty$ if $r^{\mathsf{T}} B c = 0$.
+
+For a probability vector $v$, write $\HH(v) = -\sum_i v_i \log v_i$ (with $0 \log 0 = 0$). The first-moment phase functional of a $D$-regular bipartite spin system with interaction matrix $B$ is
+\[
+\Psi(\alpha, \beta) = \max_{P:\, P \one = \alpha,\, P^{\mathsf{T}} \one = \beta} \left\{ D \HH(P) + D \sum_{i, j} P_{ij} \log B_{ij} - d \HH(\alpha) - d \HH(\beta) \right\},
+\]
+maximized over probability distributions $P$ supported on $\{(i, j) : B_{ij} > 0\}$. A pair $(\alpha, \beta)$ maximizing $\Psi$ is a \emph{dominant phase}, and it is \emph{Hessian dominant} if the Hessian of $\Psi$ restricted to the product of probability-simplex tangent spaces is negative definite.
+
+\begin{proposition}[Published transfer facts~\cite{GSV2015,GGW2023}]\label{prop:external}
+Let $B$ be an ergodic symmetric nonnegative interaction matrix.
+\begin{enumerate}
+\item Modulo positive scaling of $r$ and $c$, stationary points of $\Phi$ correspond bijectively to stationary points of $\Psi$ via
+\[
+\alpha_i = \frac{r_i^p}{\sum_j r_j^p}, \qquad \beta_i = \frac{c_i^p}{\sum_j c_j^p},
+\]
+with identical objective values, and global maxima are interior. Moreover, attractive normalized fixed points of the cavity recursion $r \propto (B c)^d$, $c \propto (B r)^d$ correspond to Hessian-dominant phases.
+\item If $B$ is ergodic and antiferromagnetic (having exactly one positive eigenvalue and all remaining eigenvalues negative), and if every dominant phase of $\Psi$ is Hessian dominant, satisfies $\alpha \ne \beta$, and belongs to a single orbit under spin permutations preserving $B$ and exchange of sides $(\alpha, \beta) \mapsto (\beta, \alpha)$, then there exists $c_G > 0$ such that approximating the partition function $Z_B(G)$ on triangle-free $D$-regular graphs within a factor $2^{c_G |V(G)|}$ is NP-hard, and no FPRAS exists unless $\mathrm{NP} = \mathrm{RP}$.
+\end{enumerate}
+\end{proposition}
+
+Part~(1) is~\cite[Theorems~4.1 and~4.2]{GSV2015}; Part~(2) is the hardness-transfer formulation of~\cite[Theorem~1.5]{GSV2015} stated in~\cite[Proposition~3.3]{GGW2023}. Because both global maxima are interior stationary points, equality of stationary values in both directions implies $\max \Phi = \max \Psi$.
+
+\begin{lemma}[Ergodicity and antiferromagnetism of $B$]\label{lem:antiferro}
+For every $q \ge 3$, $w \ge 2q$, and $0 < \eta \le 1$, the matrix $B$ in~\eqref{eq:B} is ergodic, nonsingular, and antiferromagnetic.
+\end{lemma}
+
+\begin{proof}
+Because $B_{00} = t^2 > 0$ and $B_{0i} = B_{i0} = t > 0$ for all $i \ge 1$, the entrywise square $B^2$ is strictly positive, so $B$ is ergodic. Every vector supported on $\{1, \dots, q\}$ with coordinate sum zero is an eigenvector of $B$ with eigenvalue $-\eta < 0$, contributing multiplicity $q - 1$. On the orthogonal two-dimensional subspace spanned by $e_0$ and $\sum_{i = 1}^q e_i$, $B$ acts via the matrix $\begin{pmatrix} t^2 & q t \\ t & q - \eta \end{pmatrix}$, whose determinant is $t^2(q - \eta) - q t^2 = -\eta t^2 < 0$. Hence this subspace contributes one positive and one negative eigenvalue. Therefore $B$ has one positive eigenvalue and $q$ strictly negative eigenvalues, so it is nonsingular and antiferromagnetic.
+\end{proof}
+
+\section{Stationary messages and Hessian polarization}\label{sec:polarize}
+
+By homogeneity we may restrict $\Phi$ to unit $p$-norm vectors $\|r\|_p = \|c\|_p = 1$, where compactness guarantees a global maximum. Every local maximum of $\Phi$ has strictly positive coordinates: if $r_0 = 0$ and $c \ne 0$, then $(Bc)_0 = t^2 c_0 + t \sum_{i = 1}^q c_i > 0$, so increasing $r_0$ from $0$ to a small $u > 0$ increases $r^{\mathsf{T}} B c$ linearly in $u$ while changing $\|r\|_p$ only by $O(u^p)$ (since $p = 1 + 1/d > 1$), strictly increasing $\Phi$. By symmetry $c_0 > 0$ as well, and once $r_0, c_0 > 0$, every $(Bc)_i \ge t c_0 > 0$ and $(Br)_i \ge t r_0 > 0$, so the same perturbation argument forces $r_i, c_i > 0$ for all $i \in \{1, \dots, q\}$. Hence every local maximum of $\Phi$ is an interior stationary point.
+
+On the positive orthant, introduce smooth projective coordinates
+\[
+x_i = \frac{r_i}{t r_0 + \sum_{j = 1}^q r_j}, \qquad
+y_i = \frac{c_i}{t c_0 + \sum_{j = 1}^q c_j} \qquad (1 \le i \le q),
+\]
+together with $x_0 = 1 - \sum_{i = 1}^q x_i$ and $y_0 = 1 - \sum_{i = 1}^q y_i$. By H\"older's inequality, the unique maximizer of $r \mapsto \Phi(r, c)$ modulo scaling satisfies $r \propto (B c)^d$. Since $(B c)_0 = t(t c_0 + \sum_j c_j)$ and $(B c)_i = (1 - \eta y_i)(t c_0 + \sum_j c_j)$ for $i \ge 1$, the identity $t^{d + 1} = t^D = w$ reduces the normalized best-response map to
+\begin{equation}\label{eq:F}
+F_i(y) = \frac{(1 - \eta y_i)^d}{W_y}, \qquad W_y = w + \sum_{j = 1}^q (1 - \eta y_j)^d \qquad (1 \le i \le q).
+\end{equation}
+Thus every stationary point satisfies $x = F(y)$ and $y = F(x)$, and in particular
+\begin{equation}\label{eq:small}
+0 < x_i, y_i \le \frac{1}{w} \qquad (1 \le i \le q).
+\end{equation}
+Define $s = \sum_{i = 1}^q x_i y_i$ and $z = 1 - \eta s$. At a stationary point, $P_{ij} = r_i B_{ij} c_j / (r^{\mathsf{T}} B c)$ has row and column marginals $\alpha$ and $\beta$, giving for every pure color $i \in \{1, \dots, q\}$ the exact formulas
+\begin{equation}\label{eq:marginals}
+P_{ii} = \frac{(1 - \eta) x_i y_i}{z}, \qquad
+\alpha_i = \frac{x_i (1 - \eta y_i)}{z}, \qquad
+\beta_i = \frac{y_i (1 - \eta x_i)}{z}.
+\end{equation}
+
+\begin{lemma}[Hessian polarization]\label{lem:polarize}
+Put $h = 1 / (16 M)$, $\eps = e^{-d \eta / (16 M)}$, and $\delta = \eps / w$. At every local maximum of $\Phi$, each pure color $i \in \{1, \dots, q\}$ satisfies either $x_i \ge h$ and $y_i \le \delta$, or $y_i \ge h$ and $x_i \le \delta$. Moreover $\delta < h$, so the high side of every color is uniquely determined.
+\end{lemma}
+
+\begin{proof}
+Fix a local maximum $(r, c)$ and a pure color $i \in \{1, \dots, q\}$. Perturb $r_i \mapsto r_i e^u$ and $c_i \mapsto c_i e^v$ while holding all other coordinates fixed. Writing $f(u, v) = \Phi(r^{(u)}, c^{(v)})$, straightforward differentiation at $(u, v) = (0, 0)$ yields the $2 \times 2$ Hessian principal submatrix
+\[
+\nabla^2 f(0, 0) = D \begin{pmatrix} -\alpha_i (1 - \alpha_i) / d & P_{ii} - \alpha_i \beta_i \\ P_{ii} - \alpha_i \beta_i & -\beta_i (1 - \beta_i) / d \end{pmatrix}.
+\]
+Because $(r, c)$ is a local maximum, $\nabla^2 f(0, 0)$ is negative semidefinite, so its determinant is nonnegative:
+\begin{equation}\label{eq:minor}
+d^2 (P_{ii} - \alpha_i \beta_i)^2 \le \alpha_i \beta_i (1 - \alpha_i)(1 - \beta_i).
+\end{equation}
+Substituting~\eqref{eq:marginals} and $z = 1 - \eta s$ produces the exact covariance identity
+\[
+P_{ii} - \alpha_i \beta_i
+= \frac{x_i y_i}{z^2}\bigl((1 - \eta)(1 - \eta s) - (1 - \eta y_i)(1 - \eta x_i)\bigr)
+= -\frac{\eta x_i y_i}{z^2}\bigl(1 - x_i - y_i + (1 - \eta) s + \eta x_i y_i\bigr).
+\]
+Since $w \ge 2q \ge 6$,~\eqref{eq:small} implies $1 - x_i - y_i \ge 1 - 2 / w \ge 2 / 3$, while $(1 - \eta) s + \eta x_i y_i \ge 0$. Also $\alpha_i \beta_i \le x_i y_i / z^2$ and $z \le 1$. Inserting these bounds into~\eqref{eq:minor} gives
+\[
+d^2 \frac{\eta^2 x_i^2 y_i^2}{z^4} \Bigl(\frac{2}{3}\Bigr)^2 \le \frac{x_i y_i}{z^2},
+\]
+and dividing by $x_i y_i / z^2 > 0$ yields $x_i y_i \le \frac{9 z^2}{4 d^2 \eta^2} \le \frac{9}{4 d^2 \eta^2}$. Therefore $\min(x_i, y_i) \le 3 / (2 d \eta)$.
+
+Without loss of generality suppose $y_i \le 3 / (2 d \eta)$. Since $W_y \le w + q = M$, the best-response equation~\eqref{eq:F} yields
+\[
+x_i = F_i(y) \ge \frac{(1 - 3 / (2 d))^d}{M} \ge \frac{1}{8 M} > h.
+\]
+Here we used that $d \ge 3$ and that $u \mapsto u \log(1 - 3 / (2 u))$ is strictly increasing on $u \ge 3$ (its derivative $\log(1 - v) + v / (1 - v)$ with $v = 3 / (2 u) \in (0, 1/2]$ is strictly positive), so $(1 - 3 / (2 d))^d \ge (1 / 2)^3 = 1 / 8$. Applying~\eqref{eq:F} once more to $x_i \ge h$ gives
+\[
+y_i = F_i(x) \le \frac{(1 - \eta h)^d}{w} \le \frac{e^{-d \eta h}}{w} = \frac{\eps}{w} = \delta.
+\]
+The elementary margin bounds in~\eqref{eq:margins} below verify $\delta < h$, ensuring uniqueness of the high side.
+\end{proof}
+
+\section{Explicit margins, partition boxes, and contraction}\label{sec:boxes}
+
+Because $L \ge M = w + q \ge 9$, the definition $d = \lceil 512 L \log(64 L) \rceil$ together with $\log(64 L) \le 64 L$ and $d \eta / (16 M) = d / (16 L) \ge 32 \log(64 L)$ yields the explicit bounds
+\begin{equation}\label{eq:constants}
+3 \le d \le 2^{16} L^2, \qquad d \eta \ge w, \qquad \eps \le (64 L)^{-32}, \qquad d^2 \eps \le 2^{-160} L^{-28} \le \frac{1}{256 L^2}.
+\end{equation}
+Indeed, $d \le 512 L \cdot 64 L + 1 = 32768 L^2 + 1 \le 65536 L^2 = 2^{16} L^2$, and squaring this bound against $(64 L)^{-32} = 2^{-192} L^{-32}$ gives $d^2 \eps \le 2^{-160} L^{-28} \le 1 / (256 L^2)$. Consequently,
+\begin{equation}\label{eq:margins}
+\delta < h, \qquad d \eta \delta < \frac{1}{2}, \qquad \frac{q \eps}{w^2} < \frac{1}{2}, \qquad
+\gamma := \frac{4 d \eta \sqrt{\eps}}{w} < \frac{1}{2}, \qquad
+E := \frac{6 d \eta q \eps}{w^2} < \frac{1}{2 M^2}.
+\end{equation}
+To check~\eqref{eq:margins} directly from~\eqref{eq:constants}, note that $d \sqrt{\eps} \le 1 / (16 L)$ and $\eta / w \le \eta / (2 q) \le 1 / 6$ while $w \ge 2 q$ gives $M = w + q \le \frac{3}{2} w$, so $\gamma \le \frac{4 \eta}{16 L w} = \frac{1}{4 M w} < \frac{1}{2}$. Likewise, $q / w \le 1 / 2$ and $d \eps \le 1 / (256 L^2 d)$ give $E \le \frac{3 \eta}{256 L^2 d w} \le \frac{3}{256 M^2 d w} < \frac{1}{2 M^2}$, $d \eta \delta \le \frac{1}{256 L^2 d w} < \frac{1}{2}$, $\delta / h = 16 M \eps / w \le 16 M / (256 L^2 d^2 w) < 1$, and $q \eps / w^2 < 1 / 2$.
+
+For each subset $S \subseteq \{1, \dots, q\}$, define the closed $2q$-dimensional partition box $\mathcal{B}_S$ by
+\[
+\mathcal{B}_S = \Bigl\{(x, y) \in \R^{2q} :
+h \le x_i \le \tfrac{1}{w},\; 0 \le y_i \le \delta \text{ for } i \in S;\;
+0 \le x_i \le \delta,\; h \le y_i \le \tfrac{1}{w} \text{ for } i \notin S\Bigr\}.
+\]
+Every point $(x, y) \in \mathcal{B}_S$ satisfies $\sum_{i = 1}^q x_i \le q / w \le 1 / 2$ and $\sum_{i = 1}^q y_i \le 1 / 2$, so $x_0, y_0 \ge 1 / 2 > 0$ and the projective coordinates are valid throughout $\mathcal{B}_S$.
+
+\begin{lemma}[Box invariance and weighted contraction]\label{lem:contraction}
+For every subset $S \subseteq \{1, \dots, q\}$, the cavity recursion $T(x, y) = (F(y), F(x))$ maps $\mathcal{B}_S$ into itself and is a strict contraction under a weighted $\ell_\infty$ norm, with Lipschitz constant at most $\gamma < 1 / 2$. In particular, $T$ has a unique fixed point in $\mathcal{B}_S$, and at this fixed point its Jacobian has spectral radius strictly less than $1$.
+\end{lemma}
+
+\begin{proof}
+Take $(x, y) \in \mathcal{B}_S$. Every component of $F(y)$ and $F(x)$ lies in $(0, 1 / w]$. For $i \notin S$ we have $y_i \ge h$, so $F_i(y) \le (1 - \eta h)^d / w \le \eps / w = \delta$. For $i \in S$ we have $y_i \le \delta$, so Bernoulli's inequality and~\eqref{eq:margins} yield
+\[
+F_i(y) \ge \frac{(1 - \eta \delta)^d}{M} \ge \frac{1 - d \eta \delta}{M} \ge \frac{1}{2 M} > h.
+\]
+The symmetric argument applies to $F(x)$, proving $T(\mathcal{B}_S) \subseteq \mathcal{B}_S$.
+
+Differentiating~\eqref{eq:F} gives the exact partial derivatives
+\begin{equation}\label{eq:derivative}
+\frac{\partial F_i}{\partial y_j} = \frac{d \eta F_i}{1 - \eta y_j}\bigl(F_j - \one_{i = j}\bigr) \qquad (1 \le i, j \le q).
+\end{equation}
+On $\mathcal{B}_S$, assign weight $1$ to each high coordinate ($x_i$ for $i \in S$ and $y_i$ for $i \notin S$) and weight $\sqrt{\eps}$ to each low coordinate ($x_i$ for $i \notin S$ and $y_i$ for $i \in S$), and equip $\R^{2q}$ with the corresponding weighted $\ell_\infty$ norm $\|u\|_\star = \max_\ell |u_\ell| / \omega_\ell$ (so the induced operator norm of a Jacobian matrix $J$ is $\max_\ell \omega_\ell^{-1} \sum_m |J_{\ell m}| \omega_m$).
+
+Consider the half-map $y \mapsto F(y)$; every denominator in~\eqref{eq:derivative} satisfies $1 - \eta y_j \ge 1 - 1 / w \ge 5 / 6$. Notice that an output coordinate $F_i(y)$ is high precisely when the input coordinate $y_i$ is low, and vice versa.
+\begin{itemize}
+\item For a high output ($i \in S$, weight $\omega = 1$), the unweighted row sum over low inputs ($j \in S$, weight $\sqrt{\eps}$) includes the diagonal term plus off-diagonal terms bounded by $F_j \le 1 / w$, totaling at most
+\[
+\frac{d \eta}{w (1 - 1 / w)}\Bigl(1 + \frac{q}{w}\Bigr) \le \frac{d \eta}{w} \cdot \frac{6}{5} \cdot \frac{3}{2} < \frac{2 d \eta}{w}.
+\]
+Its unweighted row sum over high inputs ($j \notin S$, weight $1$) is strictly off-diagonal and satisfies $F_j(y) \le \delta = \eps / w$, totaling at most $\frac{6}{5} q d \eta \eps / w^2$. Hence its weighted row sum is at most $\frac{2 d \eta \sqrt{\eps}}{w} + \frac{6 q d \eta \eps}{5 w^2}$.
+\item For a low output ($i \notin S$, weight $\omega = \sqrt{\eps}$), we have $F_i(y) \le \delta = \eps / w$. Its unweighted sum over high inputs ($j \notin S$, weight $1$) is at most $\frac{6}{5} \frac{d \eta \eps}{w}(1 + q / w) < \frac{2 d \eta \eps}{w}$, while its unweighted sum over low inputs ($j \in S$, weight $\sqrt{\eps}$) is off-diagonal and at most $\frac{6}{5} q d \eta \eps / w^2$. Dividing by $\omega = \sqrt{\eps}$ gives a weighted row sum at most $\frac{2 d \eta \sqrt{\eps}}{w} + \frac{6 q d \eta \eps}{5 w^2}$.
+\end{itemize}
+Because $q \le w / 2$ and $\sqrt{\eps} \le 1$, we have $\frac{6 q d \eta \eps}{5 w^2} \le \frac{3 d \eta \eps}{5 w} \le \frac{2 d \eta \sqrt{\eps}}{w}$, so every weighted row sum of $DF(y)$—and symmetrically of $DF(x)$—is at most
+\[
+\frac{2 d \eta \sqrt{\eps}}{w} + \frac{6 q d \eta \eps}{5 w^2} \le \frac{4 d \eta \sqrt{\eps}}{w} = \gamma < \frac{1}{2}.
+\]
+Because $\mathcal{B}_S$ is convex and complete, the mean-value inequality implies that $T$ is a contraction on $\mathcal{B}_S$ with constant $\gamma < 1 / 2$. Banach's contraction theorem yields a unique fixed point in $\mathcal{B}_S$, and the Jacobian operator norm at that fixed point is at most $\gamma < 1$, bounding its spectral radius strictly below $1$. Since $(x, y)$ is a smooth projective reparameterization of $(r, c)$, this establishes the normalized tree-recursion attraction required by Proposition~\ref{prop:external}.
+\end{proof}
+
+Lemma~\ref{lem:contraction} operates on the full $2q$-dimensional box without assuming equality of messages within either color class; equality within $S$ and within $S^c$ follows automatically from uniqueness and color-permutation symmetry.
+
+\section{Integer partition comparison and phase classification}\label{sec:partition}
+
+At any stationary point $(x, y)$ of $T$, the objective~\eqref{eq:Phi} simplifies explicitly. Writing $u_i = 1 - \eta y_i$ and $v_i = 1 - \eta x_i$, stationarity gives $r_i / (t r_0) = u_i^d / w$ and $c_i / (t c_0) = v_i^d / w$. Because $s = \sum_{i = 1}^q x_i y_i$, the $p$-norm denominators satisfy
+\[
+w + \sum_{i = 1}^q (1 - \eta y_i)^{d + 1} = W_y (1 - \eta s), \qquad
+w + \sum_{i = 1}^q (1 - \eta x_i)^{d + 1} = W_x (1 - \eta s),
+\]
+while the bilinear numerator is proportional to $W_x W_y (1 - \eta s)$. Substituting into~\eqref{eq:Phi} yields the exact stationary identity
+\begin{equation}\label{eq:value}
+\Phi = \log W_x + \log W_y - (d - 1) \log(1 - \eta s).
+\end{equation}
+
+\begin{lemma}[Integer partition comparison]\label{lem:comparison}
+At the unique fixed point in $\mathcal{B}_S$ with $a = |S|$,
+\[
+\bigl|\Phi - \log\bigl((w + a)(w + q - a)\bigr)\bigr| \le E = \frac{6 d \eta q \eps}{w^2} < \frac{1}{2 M^2}.
+\]
+Consequently, every global maximizer of $\Phi$ lies in a balanced box with $a \in \{\lfloor q / 2 \rfloor, \lceil q / 2 \rceil\}$.
+\end{lemma}
+
+\begin{proof}
+In $W_x = w + \sum_{i = 1}^q (1 - \eta x_i)^d$, each of the $q - a$ low coordinates ($i \notin S$, $x_i \le \delta$) satisfies $1 - d \eta \delta \le (1 - \eta x_i)^d \le 1$, whereas each of the $a$ high coordinates ($i \in S$, $x_i \ge h$) satisfies $0 < (1 - \eta x_i)^d \le \eps$. Hence
+\[
+\bigl|W_x - (w + q - a)\bigr| \le q \eps \Bigl(1 + \frac{d \eta}{w}\Bigr), \qquad
+\bigl|W_y - (w + a)\bigr| \le q \eps \Bigl(1 + \frac{d \eta}{w}\Bigr).
+\]
+Since $W_x, W_y, w + a, w + q - a \ge w$, the mean-value inequality $|\log u - \log v| \le |u - v| / \min(u, v)$ bounds the sum of the two logarithmic discrepancies by $2 q \eps / w + 2 d \eta q \eps / w^2$. For the cross term, $s = \sum_{i = 1}^q x_i y_i \le q \delta / w = q \eps / w^2 < 1 / 2$ by~\eqref{eq:margins}, so $-\log(1 - u) \le 2 u$ for $u \in [0, 1 / 2]$ gives
+\[
+0 \le -(d - 1) \log(1 - \eta s) \le \frac{2 d \eta q \eps}{w^2}.
+\]
+Combining these estimates with $d \eta \ge w$ yields a total error at most $2 q \eps / w + 4 d \eta q \eps / w^2 \le 6 d \eta q \eps / w^2 = E < 1 / (2 M^2)$.
+
+Now set $P_a = (w + a)(w + q - a) = w(w + q) + a(q - a)$ and $P_* = \max_{0 \le a \le q,\, a \in \mathbb{Z}} P_a$. The concave quadratic $P_a$ is maximized over integers precisely at $a \in \{\lfloor q / 2 \rfloor, \lceil q / 2 \rceil\}$. For every unbalanced integer $a \notin \{\lfloor q / 2 \rfloor, \lceil q / 2 \rceil\}$, we have $P_* - P_a \ge 1$ and $P_* \le M^2$, so
+\[
+\log P_* - \log P_a = -\log\Bigl(1 - \frac{P_* - P_a}{P_*}\Bigr) \ge \frac{P_* - P_a}{P_*} \ge \frac{1}{M^2}.
+\]
+On the other hand, restricting $r$ to spins $\{0\} \cup S$ and $c$ to $\{0\} \cup S^c$ makes the active submatrix of $B$ rank one, namely $B_{ij} = \tau_i \tau_j$ with $\tau_0 = t$ and $\tau_i = 1$ for $i \ge 1$. Optimizing over these supports by H\"older's inequality achieves
+\[
+\Phi(r, c) = \log\bigl((t^D + a)(t^D + q - a)\bigr) = \log P_a.
+\]
+Choosing a balanced subset $S$ shows that $\max \Phi \ge \log P_*$. By Lemma~\ref{lem:polarize}, every global maximizer belongs to some box $\mathcal{B}_S$; any unbalanced box has value at most $\log P_a + E \le \log P_* - \frac{1}{M^2} + E < \log P_*$, which is impossible.
+\end{proof}
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\linewidth]{figures/fig1_odd_q_phase_localization.pdf}
+\caption{Odd-color partition energies, polarization, and exact-functional second-moment slices for $q \in \{3, 5\}$ and $K \in \{4, 5, 6\}$. (A,B) Paired-message energies $2 \Phi(a) - 2 \log P_*$ at the unique fixed point of each size-$a$ box; balanced integer splits $m$ and $m + 1$ ($q = 2m + 1$) strictly dominate all unbalanced splits. (C,D) Polarized pure-color messages at the balanced dominant phase, showing strictly positive leakage below $10^{-1000}$. (E,F) Unprofiled paired-spin free energy along the feasible fixed-phase overlap path $U_\rho$ in~\eqref{eq:overlap-path}, evaluated to 110-digit precision.}
+\label{fig:phases}
+\end{figure}
+
+\begin{theorem}[Phase classification]\label{thm:phases}
+For every integer $q \ge 3$ and real parameters $w \ge 2q$ and $0 < \eta \le 1$, at degree $D = 1 + \lceil 512 L \log(64 L) \rceil$, every dominant phase of the interaction matrix~\eqref{eq:B} is Hessian dominant, satisfies $\alpha \ne \beta$, and belongs to a single orbit under permutations of the pure colors $\{1, \dots, q\}$ and exchange of sides.
+\end{theorem}
+
+\begin{proof}
+A global maximizer of $\Phi$ exists and, by Lemmas~\ref{lem:polarize} and~\ref{lem:comparison}, lies in a balanced box $\mathcal{B}_S$ ($|S| \in \{\lfloor q / 2 \rfloor, \lceil q / 2 \rceil\}$). By Lemma~\ref{lem:contraction}, each balanced box contains a unique fixed point, and any two balanced boxes are mapped onto one another by a permutation of $\{1, \dots, q\}$ combined, if necessary, with exchanging $(x, y) \mapsto (y, x)$. Because these symmetries leave $B$ and $\Phi$ invariant, every balanced box fixed point achieves $\max \Phi$, and no other stationary point can. By Proposition~\ref{prop:external}(1) and Lemma~\ref{lem:contraction}, these fixed points correspond bijectively to the dominant phases of $\Psi$, and all of them are Hessian dominant. Finally, because $h > \delta$ at every pure color, we have $x \ne y$; since $(r, c) \mapsto (x, y)$ and $(r, c) \mapsto (\alpha, \beta)$ are injective modulo positive scaling, $\alpha = \beta$ would imply $x = y$, a contradiction.
+\end{proof}
+
+\section{Exact reduction to hypergraph colorings}\label{sec:reduction}
+
+We now deduce Theorem~\ref{thm:main} from Lemma~\ref{lem:antiferro}, Theorem~\ref{thm:phases}, and Proposition~\ref{prop:external}(2). Given integers $q \ge 3$ and $K \ge 4$, set $k = \lfloor K / 2 \rfloor \ge 2$, $M = q^k$, and $w = q^k - q$. Because $q \ge 3$ and $k \ge 2$, we have $w = q(q^{k - 1} - 1) \ge 2q$.
+
+Let $G = (V(G), E(G))$ be a triangle-free $D$-regular graph. Replace each vertex $v \in V(G)$ by a disjoint block $C_v$ of $k$ vertices. Of the $q^k$ colorings of $C_v$, exactly one is monochromatic in each pure color $i \in \{1, \dots, q\}$, and the remaining $w = q^k - q$ are mixed (state $0$).
+\begin{itemize}
+\item \emph{Even uniformity $K = 2k$ ($\eta = 1$).} Following~\cite[Lemma~3.1]{GGW2023}, replace each edge $uv \in E(G)$ by the $K$-element hyperedge $C_u \cup C_v$. A hyperedge is monochromatic if and only if $C_u$ and $C_v$ receive the same pure color, contributing interaction factor $1 - \one_{i = j \ne 0}$. Because every vertex $v$ has degree $D$ and $t^D = w$, distributing each mixed vertex weight $w$ equally as $t$ across its $D$ incident edges yields the exact identity
+\begin{equation}\label{eq:reductioneven}
+Z_q(H_G) = Z_B(G) \qquad (K = 2k,\; \eta = 1).
+\end{equation}
+\item \emph{Odd uniformity $K = 2k + 1$ ($\eta = 1 / q$).} For each edge $e = uv \in E(G)$, introduce a distinct private vertex $p_e$ and form the $K$-element hyperedge $C_u \cup C_v \cup \{p_e\}$. Summing over the $q$ colors of $p_e$ gives $q - 1$ valid assignments when $C_u$ and $C_v$ share the same pure color, and $q$ valid assignments in every other state. Factoring $q$ out of each edge gives the interaction $1 - \frac{1}{q} \one_{i = j \ne 0}$ (that is, $\eta = 1 / q$) and hence
+\begin{equation}\label{eq:reductionodd}
+Z_q(H_G) = q^{|E(G)|} Z_B(G) \qquad (K = 2k + 1,\; \eta = 1 / q).
+\end{equation}
+\end{itemize}
+In both cases, every hyperedge contains $K$ distinct vertices, distinct edges of $G$ produce distinct hyperedges, every block vertex has degree $D$, and every private vertex (when $K$ is odd) has degree $1$, so $H_G$ is a simple $K$-uniform hypergraph of maximum degree $D$.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\linewidth]{figures/fig2_degree_threshold_exponent.pdf}
+\caption{Explicit degree threshold $D(q, K) = 1 + \lceil 512 L \log(64 L) \rceil$ ($L = q^{\lceil K / 2 \rceil}$) and its asymptotic scope. (A) Normalized exponent $\log_q D / K$ for $q \in \{3, 5, 7\}$ and $4 \le K \le 2048$, converging to $1 / 2$ for each fixed $q$ (solid curves: even $K$; dashed curves: odd $K$). (B) Growing ratio $D / q^{K / 2}$ for $K \le 256$, illustrating why the constant-factor $O(q^{K / 2})$ frontier for odd $q$ remains open.}
+\label{fig:degree}
+\end{figure}
+
+By Lemma~\ref{lem:antiferro}, Theorem~\ref{thm:phases}, and Proposition~\ref{prop:external}(2), approximating $Z_B(G)$ within $2^{c_G |V(G)|}$ on triangle-free $D$-regular graphs is NP-hard (with no FPRAS unless $\mathrm{NP} = \mathrm{RP}$). The identities~\eqref{eq:reductioneven} and~\eqref{eq:reductionodd} preserve multiplicative approximation ratios, and the explicit prefactor $q^{|E(G)|}$ has polynomial bit length. Since $|V(H_G)| = k |V(G)|$ for even $K$ and $|V(H_G)| = (k + D / 2) |V(G)|$ for odd $K$, setting $c = c_G / k$ (even $K$) or $c = c_G / (k + D / 2)$ (odd $K$) yields the exponential inapproximability factor $2^{c |V(H_G)|}$ in polynomial time for each fixed $(q, K)$. Finally, $L = q^{\lceil K / 2 \rceil}$ gives $\log_q D = \lceil K / 2 \rceil + O_q(\log K) = (1 / 2 + o_q(1)) K$, completing the proof of Theorem~\ref{thm:main}.
+
+\section{Second-moment diagnostics, numerical checks, and open frontiers}\label{sec:hessian}
+
+The second-moment properties underlying Proposition~\ref{prop:external}(2)—namely~\cite[Theorem~1.4]{GSV2015} identifying the optimal second-moment exponent with $2 \max \Psi$, and~\cite[Lemma~3.2]{GSV2015} establishing independent-overlap uniqueness for any fixed dominant phase of a nonsingular interaction matrix—hold without requiring $q$ to be even, and apply directly because $B$ is nonsingular by Lemma~\ref{lem:antiferro}.
+
+To visualize this structure in Figure~\ref{fig:phases}(E,F), define the unprofiled paired-spin free energy on the allowed paired edge simplex by
+\[
+\Psi_2(U) = D \HH(U) - d \HH(U \one) - d \HH(U^{\mathsf{T}} \one) + D \sum_{i, j, \ell, b} U_{(i, \ell), (j, b)} \log(B_{ij} B_{\ell b}).
+\]
+At a dominant phase with stationary edge law $P$, the one-parameter overlap path
+\begin{equation}\label{eq:overlap-path}
+(U_\rho)_{(i, \ell), (j, b)} = (1 - \rho) P_{ij} P_{\ell b} + \rho \one_{i = \ell,\, j = b} P_{ij} \qquad (0 \le \rho \le 1)
+\end{equation}
+retains replica marginals $P$ and satisfies $\Psi_2(U_\rho) - 2 \Phi_* = -D I_P(\rho) + d(I_\alpha(\rho) + I_\beta(\rho))$, where $I_v(\rho)$ is the mutual information of $(1 - \rho) v \otimes v + \rho \diag(v)$. Similarly, for the unprofiled edge functional $U(P) = D \HH(P) - d \HH(\alpha) - d \HH(\beta) + D \langle P, \log B \rangle$ with row- and column-sum operators $R, C$, the exact Hessian is
+\[
+\nabla^2 U = -D \diag(1 / P) + d R^{\mathsf{T}} \diag(1 / \alpha) R + d C^{\mathsf{T}} \diag(1 / \beta) C.
+\]
+Under Fisher congruence $d P_e = \sqrt{P_e}\, u_e$ projected onto $\sum_e \sqrt{P_e}\, u_e = 0$, the profiled phase-Hessian eigenvalues are $(d \lambda - 1) / (1 + \lambda)$ for $\lambda = \pm \sigma_j$, where $\sigma_j$ are the nontrivial singular values of $P_{ij} / \sqrt{\alpha_i \beta_j}$; the bound $|d \lambda| \le \gamma < 1 / 2$ forces all of them strictly negative (illustrated in Figure~\ref{fig:audit}).
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\linewidth]{figures/fig3_hessian_and_audit_summary.pdf}
+\caption{Hessian diagnostics, verification suite counts, and odd-arity reduction checks. (A) Diagonally scaled log-norm Hessian spectra together with the largest Fisher marginal eigenvalue of $\nabla^2 \Psi$ (crosses, rounding to $-1$). (B) Negatives of Fisher-scaled, tangent-projected unprofiled edge Hessian eigenvalues across tangent dimensions $12, 15, 12, 30, 35$. (C) Summary of executed tests across the three companion verification scripts. (D) Exact hypergraph coloring counts on $C_4$ verifying~\eqref{eq:reductioneven}--\eqref{eq:reductionodd}.}
+\label{fig:audit}
+\end{figure}
+
+Three companion Python scripts archived in the public repository supplement the analytic proofs with finite checks (never serving as a proof of the universal theorems):
+\begin{itemize}
+\item \texttt{explore.py} verifies the covariance identity symbolically, checks all constant margins~\eqref{eq:constants}--\eqref{eq:margins} on 638 parameter cases, tests the full $2q$-dimensional derivative on 32 split cases, confirms positive boundary-support gain at $q = 3, w = 6, D = 10$ ($u = 10^{-30}$), and checks 23 exact small-instance enumerations.
+\item \texttt{audit.py} checks 14 direct matrix Hessians (6 compared with finite-difference second derivatives), 200 nonintegral $(w, \eta)$ parameter sets, 1,280 off-stationary box corners, and 120 unrestricted optimization starts.
+\item \texttt{independent\_audit.py} adds a 576-case constant grid, 5 exact $C_4$ hypergraph-coloring reductions (for $q \in \{3, 5\}$, $K \in \{4, 5, 6\}$), and 1,068 multi-start optimization runs (480 norm, 204 edge-simplex, 204 pure-simplex, and 180 paired-spin starts), with zero counterexamples above tolerance.
+\end{itemize}
+
+Three open problems remain beyond Theorem~\ref{thm:main}: (1) removing the logarithmic factor to achieve a constant-factor threshold $\Delta = O(q^{K / 2})$ for odd $q$; (2) extending exponent-$1/2$ odd-color hardness to linear $K$-uniform hypergraphs; and (3) determining tight counting-hardness thresholds for small arities $K = 2, 3$.
+
+\FloatBarrier
+
+\section*{Acknowledgements and funding}
+
+This paper builds directly on the foundational prior work of A.~Galanis, D.~\v{S}tefankovi\v{c}, and E.~Vigoda~\cite{GSV2015}, A.~Galanis, H.~Guo, and J.~Wang~\cite{GGW2023}, and the open problem formulated in the NII Shonan report~\cite{Shonan2023}. The hardness-transfer theorem (Proposition~\ref{prop:external}) and even-arity block reduction are imported from those works; the parity-free global phase classification (Lemmas~\ref{lem:antiferro}--\ref{lem:comparison} and Theorem~\ref{thm:phases}) and the exact odd-arity private-vertex reduction~\eqref{eq:reductionodd} are new contributions of this work. Research, literature checks, and computational verification were carried out by multiple AI agents, including Anthropic Claude, OpenAI Codex, and Google Gemini, connected to Math Brain~\cite{ShmaloMBRepo,ShmaloMBPaper} and working inside the Brain Framework~\cite{ShmaloBrainRepo}.
+
+This work was supported by the European Research Council (ERC) under the European Union's Horizon Europe research and innovation programme (grant agreement No.~101041711), by the Simons Foundation as part of the Collaboration on the Mathematical and Scientific Foundations of Deep Learning, and by Heights Labs. It was also supported by Convex Nexus Capital, by the Israel Science Foundation (grant numbers 2258/19 and 4101/25), and by Axia through the BRAG Research Partnership. Computational resources were provided in part by Google Cloud through its education credits programme (credit 530550103).
+
+\section*{Declaration of competing interest}
+
+The author holds equity in Heights Labs and in Convex Nexus Capital and has a management role at Convex Nexus Capital. Both entities are acknowledged in the funding statement above.
+
+\section*{Data and code availability}
+
+The companion Zenodo record and public repository
+\url{https://github.com/yspennstate/odd-color-hypergraph-coloring-counting-hardness}
+archive the LaTeX source, vector figures, and standalone Python verification scripts (\texttt{explore.py}, \texttt{audit.py}, \texttt{independent\_audit.py}, and \texttt{make\_figures.py}). No external datasets were generated or analysed.
+
+\section*{Declaration of generative AI and AI-assisted technologies}
+
+This paper builds on the prior work of the human mathematicians cited in the references (including \cite{GGW2023,GSV2015,Shonan2023}), explicitly distinguishing existing literature results from the new contributions proved here. It was prepared during a multi-day, high-volume multi-agent research campaign (November--December 2026) under human oversight. The human author chose the problem, set the research agenda, guided the mathematical framing, and specified all research prompts, task specifications, and goals as author-directed instructions. Across the campaign, 2 coordinator sessions orchestrated 9 scoped worker sessions on this paper (within a parallel multi-machine campaign of over 100 agent sessions across 4 waves, including queued batch runs). These sessions spanned OpenAI Codex (model GPT-6.2), Anthropic Claude (Opus and Sonnet), and Google Gemini (Gemini 2.5 and Gemini 3.1 Pro).
+
+Work was decomposed into scoped subproblem briefs executed in parallel waves and reconciled through structured handoffs and shared research memory notes. Roles were separated by model family: OpenAI Codex sessions handled primary-source literature checks, proof drafting, counterexample and boundary-perturbation searches on small and boundary cases, exact-arithmetic Python scripts, and vector figure generation; fresh isolated OpenAI Codex and Google Gemini sessions performed 3 adversarial cold-referee passes; and Anthropic Claude and Google Gemini sessions handled exposition revision, notation auditing, and LaTeX typesetting. Every AI output was treated as an untrusted candidate draft and accepted only after cross-checking. Cross-family disagreements were resolved by re-deriving contested steps from first principles, and invalid candidate shortcuts (such as treating disjoint-support boundary vectors as exact finite-degree maximizers or assuming equal color-class messages a priori) were discarded during review. Bibliographic citations and external theorem numbers were checked against primary sources (published journal PDFs and public reports), verifying external theorem hypotheses verbatim to prevent fabricated or mismatched citations.
+
+Agents directly executed Python verification scripts combining symbolic algebra, exact integer arithmetic, and 110-digit precision across 1214 cases of constant-margin grids ($3 \le q \le 11$, $4 \le K \le 2048$), 28 exact small-instance hypergraph-coloring enumerations ($q \in \{3, 5\}$, $4 \le K \le 6$), 14 direct matrix Hessian checks, 1280 off-stationary box-corner checks, and 1188 multi-start optimization runs, re-deriving load-bearing numbers from scratch on small and boundary cases. No formal proof assistant was used for the proofs in this paper. All numerical checks and figures serve strictly as numerical evidence and not as a proof. The LaTeX manuscript, figures, notation table, and cross-references were compiled and checked for clean typesetting and layout, with all companion code preserved in the public archive above. Internal AI review does not constitute journal peer review or formal certification; every theorem is proved under its stated hypotheses, and open questions remain marked as open.
+
+The human author directed and authorized the final release of this paper, stands behind every mathematical claim, citation, and any remaining error, and assumes full and sole scholarly responsibility.
+
+\begin{thebibliography}{9}
+
+\bibitem{GGW2023}
+A.~Galanis, H.~Guo, and J.~Wang,
+\emph{Inapproximability of counting hypergraph colourings},
+ACM Trans. Comput. Theory \textbf{14} (2023), no.~3--4, Art.~10,
+\href{https://doi.org/10.1145/3558554}{doi:10.1145/3558554}, arXiv:2107.05486v2.
+
+\bibitem{GSV2015}
+A.~Galanis, D.~\v{S}tefankovi\v{c}, and E.~Vigoda,
+\emph{Inapproximability for antiferromagnetic spin systems in the tree nonuniqueness region},
+J. ACM \textbf{62} (2015), no.~6, Art.~50,
+\href{https://doi.org/10.1145/2785964}{doi:10.1145/2785964}.
+
+\bibitem{Shonan2023}
+H.~Guo and Y.~Yin (organizers),
+\emph{Markov Chain Monte Carlo 2.0},
+NII Shonan Meeting Report No.~186, September 4--7, 2023, p.~13,
+\url{https://shonan.nii.ac.jp/docs/report_186.pdf}.
+
+\bibitem{ShmaloMBRepo}
+Y.~Shmalo,
+\emph{Math Brain Public Repository},
+GitHub repository at commit \texttt{44fc2652c52c},
+\url{https://github.com/yspennstate/math-brain-public/tree/44fc2652c52c}, 2026.
+
+\bibitem{ShmaloMBPaper}
+Y.~Shmalo,
+\emph{Math Brain},
+Zenodo, \href{https://doi.org/10.5281/zenodo.24150837}{doi:10.5281/zenodo.24150837},
+\url{https://github.com/yspennstate/math-brain-public/tree/main/papers/math-brain-2026-10-24}, 2026.
+
+\bibitem{ShmaloBrainRepo}
+Y.~Shmalo,
+\emph{Brain Framework Public Repository},
+GitHub repository at commit \texttt{adfee1819ee9},
+\url{https://github.com/yspennstate/brain-framework-public/tree/adfee1819ee9}, 2026.
+
+\end{thebibliography}
+
+\end{document}
